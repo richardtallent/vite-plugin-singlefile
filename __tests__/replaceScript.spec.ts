@@ -22,4 +22,11 @@ describe("Replace Script", () => {
 		// Removing polyfill with minification
 		expect(replaceScript(`<script type="module" crossorigin>(function(){stuff here\nfoo})();`, "", "", true)).toEqual(outPolyfill)
 	})
+	test("It should replace Vite preload markers, including the ID suffix added in Vite 8.4", () => {
+		const html = `<script type="module" src="./foo.js"></script>`
+		const expected = `<script type="module">__vitePreload(() => import("./lazy.js"), void 0, document.baseURI)</script>`
+		expect(replaceScript(html, "foo.js", `__vitePreload(() => import("./lazy.js"), __VITE_PRELOAD__, document.baseURI)`)).toEqual(expected)
+		expect(replaceScript(html, "foo.js", `__vitePreload(() => import("./lazy.js"), "__VITE_PRELOAD__", document.baseURI)`)).toEqual(expected)
+		expect(replaceScript(html, "foo.js", `__vitePreload(() => import("./lazy.js"), __VITE_PRELOAD__06a6b3020b5f1d686cd3776f18825d84, document.baseURI)`)).toEqual(expected)
+	})
 })

@@ -38,7 +38,8 @@ const defaultConfig = { useRecommendedBuildConfig: true, removeViteModuleLoader:
 export function replaceScript(html: string, scriptFilename: string, scriptCode: string, removeViteModuleLoader = false): string {
 	const f = scriptFilename.replaceAll(".", "\\.")
 	const reScript = new RegExp(`<script([^>]*?) src="(?:[^"]*?/)?${f}"([^>]*)></script>`)
-	const preloadMarker = /"?__VITE_PRELOAD__"?/g
+	// Vite 8.4+ appends a 32-character hex ID to the marker (`__VITE_PRELOAD__<id>`), so remove it too.
+	const preloadMarker = /"?__VITE_PRELOAD__(?:[\da-f]{32})?"?/g
 	const newCode = scriptCode.replace(preloadMarker, "void 0").replace(/<(\/script>|!--)/g, "\\x3C$1")
 	const inlined = html.replace(reScript, (_, beforeSrc, afterSrc) => `<script${beforeSrc}${afterSrc}>${newCode.trim()}</script>`)
 	return removeViteModuleLoader ? _removeViteModuleLoader(inlined) : inlined
